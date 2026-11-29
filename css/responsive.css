@@ -1,0 +1,26 @@
+@media(max-width:768px){
+    .navbar{
+        flex-direction: column;
+        gap:20px;
+    }
+    nav{
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+    .footer-content{
+        grid-template-columns: 1fr 1fr;
+    }
+    .container h1{
+        font-size: 32px;
+    }
+}
+@media(max-width:480px){
+    .footer-content{
+        grid-template-columns: 1fr;
+
+    }
+    .nav-buttons{
+        justify-content: center;
+    }
+}

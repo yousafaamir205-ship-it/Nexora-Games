@@ -2,7 +2,7 @@
 <footer class="site-footer">
     <div class="container footer-content">
         <div class="footer-about">
-            <a href="/nexora-games/index.php" class="logo>
+            <a href="/nexora-games/index.php" class="logo">
                 NEXORA<span> GAMES</span>
             </a>
             <p>
