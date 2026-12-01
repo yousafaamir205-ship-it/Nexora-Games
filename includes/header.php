@@ -33,10 +33,30 @@ if (session_status() === PHP_SESSION_NONE) {
             <a href="/nexora-games/contact.php">CONTACT</a>
         </nav>
 
-        <div class="nav-buttons">
-            <a href="/nexora-games/login.php" class="login-btn">Login</a>
-            <a href="/nexora-games/register.php" class="register-btn">Join Now</a>
-        </div>
+
+<div class="nav-buttons">
+
+    <?php if (isset($_SESSION["user_id"])): ?>
+
+        <span>Welcome, <?php echo htmlspecialchars($_SESSION["user_name"]); ?></span>
+
+        <a href="/nexora-games/logout.php" class="login-btn">
+            Logout
+        </a>
+
+    <?php else: ?>
+
+        <a href="/nexora-games/login.php" class="login-btn">
+            Login
+        </a>
+
+        <a href="/nexora-games/register.php" class="register-btn">
+            Join Now
+        </a>
+
+    <?php endif; ?>
+
+</div>
 
     </div>
 
