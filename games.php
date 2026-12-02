@@ -60,8 +60,6 @@ $games = mysqli_stmt_get_result($stmt);
         <h1>Discover <span>Games</span></h1>
         <p>Find your next adventure in the world of Nexora Games.</p>
     </div>
-
-    <!-- Search and Filters -->
     <form method="GET" action="games.php" class="game-filters">
 
         <input
@@ -102,8 +100,6 @@ $games = mysqli_stmt_get_result($stmt);
         <a href="games.php" class="reset-filter">Reset</a>
 
     </form>
-
-    <!-- Games Grid -->
     <div class="games-grid catalogue-grid">
 
         <?php if ($games && mysqli_num_rows($games) > 0): ?>

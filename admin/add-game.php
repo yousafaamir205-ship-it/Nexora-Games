@@ -1,0 +1,248 @@
+
+<?php
+
+require_once "../includes/db.php";
+require_once "includes/auth.php";
+
+$error = "";
+$success = "";
+
+$categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY name ASC");
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $title = trim($_POST["title"] ?? "");
+    $category_id = (int)($_POST["category_id"] ?? 0);
+    $description = trim($_POST["description"] ?? "");
+    $developer = trim($_POST["developer"] ?? "");
+    $platform = trim($_POST["platform"] ?? "");
+    $release_date = $_POST["release_date"] ?? "";
+    $price = (float)($_POST["price"] ?? 0);
+    $status = $_POST["status"] ?? "upcoming";
+    $is_featured = isset($_POST["is_featured"]) ? 1 : 0;
+    $cover_image = trim($_POST["cover_image"] ?? "");
+
+    if (
+        $title === "" ||
+        $category_id <= 0 ||
+        $description === "" ||
+        $developer === "" ||
+        $platform === "" ||
+        $release_date === "" ||
+        $price < 0 ||
+        $cover_image === ""
+    ) {
+        $error = "Please fill in all required fields correctly.";
+    } elseif (!in_array($status, ["upcoming", "released"], true)) {
+        $error = "Invalid game status.";
+    } else {
+
+        $checkCategory = mysqli_prepare(
+            $conn,
+            "SELECT category_id FROM categories WHERE category_id = ?"
+        );
+
+        mysqli_stmt_bind_param($checkCategory, "i", $category_id);
+        mysqli_stmt_execute($checkCategory);
+        $categoryResult = mysqli_stmt_get_result($checkCategory);
+
+        if (mysqli_num_rows($categoryResult) === 0) {
+
+            $error = "Please select a valid category.";
+
+        } else {
+
+            $query = "INSERT INTO games
+            (category_id, title, description, developer, platform,
+            release_date, price, cover_image, status, is_featured)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            $stmt = mysqli_prepare($conn, $query);
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                "isssssdssi",
+                $category_id,
+                $title,
+                $description,
+                $developer,
+                $platform,
+                $release_date,
+                $price,
+                $cover_image,
+                $status,
+                $is_featured
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+                $success = "Game added successfully!";
+            } else {
+                $error = "Unable to add game. Please try again.";
+            }
+        }
+    }
+}
+
+require_once "includes/admin_header.php";
+
+?>
+
+<style>
+.form-box {
+    max-width: 750px;
+    background: #1b1b29;
+    padding: 30px;
+    border-radius: 10px;
+    border: 1px solid #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #ddd;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    background: #101018;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: white;
+    box-sizing: border-box;
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.form-check input {
+    width: auto;
+}
+
+.form-message {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.form-error {
+    background: #451b1b;
+    color: #ffaaaa;
+}
+
+.form-success {
+    background: #163c2a;
+    color: #9af0bd;
+}
+</style>
+
+<h1>Add New Game</h1>
+<p>Enter the details of the new game below.</p>
+
+<div class="form-box">
+
+    <?php if ($error !== ""): ?>
+        <div class="form-message form-error">
+            <?php echo htmlspecialchars($error); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($success !== ""): ?>
+        <div class="form-message form-success">
+            <?php echo htmlspecialchars($success); ?>
+        </div>
+    <?php endif; ?>
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label>Game Title</label>
+            <input type="text" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select name="category_id" required>
+                <option value="">Select Category</option>
+
+                <?php while ($category = mysqli_fetch_assoc($categories)): ?>
+                    <option value="<?php echo $category["category_id"]; ?>">
+                        <?php echo htmlspecialchars($category["name"]); ?>
+                    </option>
+                <?php endwhile; ?>
+
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Developer</label>
+            <input type="text" name="developer" required>
+        </div>
+
+        <div class="form-group">
+            <label>Platform</label>
+            <input type="text" name="platform" placeholder="PC, PlayStation, Xbox" required>
+        </div>
+
+        <div class="form-group">
+            <label>Release Date</label>
+            <input type="date" name="release_date" required>
+        </div>
+
+        <div class="form-group">
+            <label>Price ($)</label>
+            <input type="number" name="price" min="0" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label>Cover Image Filename</label>
+            <input type="text" name="cover_image" placeholder="example.jfif" required>
+            <small>Place the image inside images/games/</small>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status" required>
+                <option value="upcoming">Upcoming</option>
+                <option value="released">Released</option>
+            </select>
+        </div>
+
+        <div class="form-check">
+            <input type="checkbox" name="is_featured" id="featured">
+            <label for="featured">Featured Game</label>
+        </div>
+
+        <button type="submit" class="admin-button">
+            Add Game
+        </button>
+
+        <a href="games.php" class="admin-button">
+            Back to Games
+        </a>
+
+    </form>
+
+</div>
+
+<?php require_once "includes/admin_footer.php"; ?>
