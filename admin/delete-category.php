@@ -9,6 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+admin_verify_csrf();
+
 $category_id = (int)($_POST["category_id"] ?? 0);
 
 if ($category_id <= 0) {
@@ -31,6 +33,7 @@ if ($data["total"] > 0) {
     header("Location: categories.php?error=has_games");
     exit();
 }
+
 $query = "DELETE FROM categories WHERE category_id = ?";
 
 $stmt = mysqli_prepare($conn, $query);

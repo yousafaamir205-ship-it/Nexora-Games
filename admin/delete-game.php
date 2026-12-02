@@ -9,6 +9,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+admin_verify_csrf();
+
 $game_id = (int)($_POST["game_id"] ?? 0);
 
 if ($game_id <= 0) {

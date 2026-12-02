@@ -73,6 +73,8 @@ require_once "includes/admin_header.php";
     padding: 7px 12px;
     border-radius: 5px;
     text-decoration: none;
+    border: none;
+    cursor: pointer;
 }
 
 .status {
@@ -84,7 +86,6 @@ require_once "includes/admin_header.php";
 .table-wrapper {
     overflow-x: auto;
 }
-
 </style>
 
 <div class="games-heading">
@@ -97,6 +98,7 @@ require_once "includes/admin_header.php";
         + Add New Game
     </a>
 </div>
+
 <?php if (isset($_GET["deleted"])): ?>
     <p style="color:#86efac;">Game deleted successfully!</p>
 <?php endif; ?>
@@ -162,6 +164,9 @@ require_once "includes/admin_header.php";
                     <form method="POST" action="delete-game.php"
                         onsubmit="return confirm('Are you sure you want to delete this game?');"
                         style="display:inline;">
+
+                        <input type="hidden" name="csrf_token"
+                            value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
 
                         <input type="hidden" name="game_id"
                             value="<?php echo $game["game_id"]; ?>">

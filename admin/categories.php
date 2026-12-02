@@ -137,6 +137,9 @@ require_once "includes/admin_header.php";
                         onsubmit="return confirm('Are you sure you want to delete this category?');"
                         style="display:inline;">
 
+                        <input type="hidden" name="csrf_token"
+                            value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+
                         <input type="hidden" name="category_id"
                             value="<?php echo $category["category_id"]; ?>">
 

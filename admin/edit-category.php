@@ -32,6 +32,8 @@ if (!$category) {
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    admin_verify_csrf();
+
     $name = trim($_POST["name"] ?? "");
     $description = trim($_POST["description"] ?? "");
 
@@ -162,6 +164,9 @@ require_once "includes/admin_header.php";
     <?php endif; ?>
 
     <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+            value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
 
         <div class="form-group">
             <label>Category Name</label>
